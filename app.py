@@ -1,6 +1,6 @@
 from flask import Flask, render_template, request, redirect, flash
 from werkzeug.security import generate_password_hash, check_password_hash
-from flask_login import LoginManager, login_user
+from flask_login import LoginManager, login_user, logout_user, current_user
 from config import User
 
 app = Flask(__name__)
@@ -56,6 +56,21 @@ def login():
         # NGならフラッシュメッセージを設定
         flash("認証に失敗しました")
     return render_template("login.html")
+
+
+# ログアウト処理
+@app.route("/logout")
+def logout():
+    logout_user()
+    flash("ログアウトしました！")
+    return redirect("/")
+
+
+@app.route("/unregister")
+def unregister():
+    current_user.delete_instance()
+    logout_user()
+    return redirect("/")
 
 
 @app.route("/")
