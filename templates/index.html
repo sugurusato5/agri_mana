@@ -6,6 +6,10 @@
     <title>農作業管理アプリ</title>
 </head>
 <body>
+    {% for message in get_flashed_messages() %}
+        <p>{{ message }}</p>
+    {% endfor %}
+    <p>{{ current_user.name }} さんこんにちは</p>
     <h1>hello</h1>
 </body>
 </html>
