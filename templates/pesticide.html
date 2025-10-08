@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}農薬記録 - Agri Manager{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<section class="welcome-section">
+    <div class="welcome-content">
+        <h2 class="section-title">🌿 農薬使用記録</h2>
+        <p class="section-description">農薬の使用履歴を記録し、適切な管理を行いましょう</p>
+    </div>
+</section>
+
+<!-- Create Pesticide Record Section -->
+{% if current_user.is_authenticated %}
+<section class="create-section">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">💊 新しい農薬記録を作成</h3>
+        </div>
+        <div class="card-body">
+            <form action="{{ url_for('pesticide') }}" method="post" class="create-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="pesticide_name" class="form-label">農薬名 *</label>
+                        <input type="text" name="pesticide_name" id="pesticide_name" class="form-control"
+                            placeholder="例: アブラムシ防除剤" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="active_ingredient" class="form-label">有効成分</label>
+                        <input type="text" name="active_ingredient" id="active_ingredient" class="form-control"
+                            placeholder="例: アセタミプリド">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="target_crop" class="form-label">対象作物 *</label>
+                        <input type="text" name="target_crop" id="target_crop" class="form-control" placeholder="例: トマト"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label for="target_pest" class="form-label">対象病害虫</label>
+                        <input type="text" name="target_pest" id="target_pest" class="form-control"
+                            placeholder="例: アブラムシ">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="application_date" class="form-label">散布日 *</label>
+                        <input type="date" name="application_date" id="application_date" class="form-control date-input"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label for="weather_condition" class="form-label">天候条件</label>
+                        <select name="weather_condition" id="weather_condition" class="form-control">
+                            <option value="">選択してください</option>
+                            <option value="晴れ">晴れ</option>
+                            <option value="曇り">曇り</option>
+                            <option value="雨">雨</option>
+                            <option value="風が強い">風が強い</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="amount_used" class="form-label">使用量</label>
+                        <input type="number" name="amount_used" id="amount_used" class="form-control"
+                            placeholder="例: 50" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="unit" class="form-label">単位</label>
+                        <select name="unit" id="unit" class="form-control">
+                            <option value="ml">ml</option>
+                            <option value="g">g</option>
+                            <option value="L">L</option>
+                            <option value="kg">kg</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="concentration" class="form-label">希釈倍率</label>
+                        <input type="number" name="concentration" id="concentration" class="form-control"
+                            placeholder="例: 1000" step="1">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes" class="form-label">備考</label>
+                    <textarea name="notes" id="notes" class="form-control" placeholder="使用時の注意点や効果など..."
+                        rows="3"></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <span class="btn-icon">➕</span>
+                        記録を作成
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Records List Section -->
+<section class="records-section">
+    <div class="section-header">
+        <h3 class="section-title">📋 農薬使用記録一覧</h3>
+        <div class="section-actions">
+            <span class="record-count">{{ records|length }}件の記録</span>
+        </div>
+    </div>
+
+    {% if records %}
+    <div class="records-grid">
+        {% for record in records %}
+        <article class="record-card">
+            <div class="record-header">
+                <div class="record-info">
+                    <h4 class="record-title">{{ record.pesticide_name }}</h4>
+                    <div class="record-meta">
+                        <span class="record-crop">🌱 {{ record.target_crop }}</span>
+                        <time class="record-date">{{ record.application_date.strftime('%Y年%m月%d日') }}</time>
+                    </div>
+                </div>
+                {% if record.user == current_user %}
+                <div class="record-actions">
+                    <form action="{{ url_for('delete_pesticide', record_id=record.id) }}" method="post"
+                        class="delete-form">
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('この記録を削除しますか？')">
+                            <span class="btn-icon">🗑️</span>
+                            削除
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+            <div class="record-content">
+                <div class="record-details">
+                    {% if record.active_ingredient %}
+                    <div class="detail-item">
+                        <span class="detail-label">有効成分:</span>
+                        <span class="detail-value">{{ record.active_ingredient }}</span>
+                    </div>
+                    {% endif %}
+                    {% if record.target_pest %}
+                    <div class="detail-item">
+                        <span class="detail-label">対象病害虫:</span>
+                        <span class="detail-value">{{ record.target_pest }}</span>
+                    </div>
+                    {% endif %}
+                    {% if record.amount_used %}
+                    <div class="detail-item">
+                        <span class="detail-label">使用量:</span>
+                        <span class="detail-value">{{ record.amount_used }}{{ record.unit }}</span>
+                    </div>
+                    {% endif %}
+                    {% if record.concentration %}
+                    <div class="detail-item">
+                        <span class="detail-label">希釈倍率:</span>
+                        <span class="detail-value">{{ record.concentration }}倍</span>
+                    </div>
+                    {% endif %}
+                    {% if record.weather_condition %}
+                    <div class="detail-item">
+                        <span class="detail-label">天候:</span>
+                        <span class="detail-value">{{ record.weather_condition }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                {% if record.notes %}
+                <div class="record-notes">
+                    <p>{{ record.notes }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">💊</div>
+        <h4 class="empty-title">まだ農薬記録がありません</h4>
+        <p class="empty-description">最初の農薬使用記録を作成して、適切な管理を始めましょう！</p>
+    </div>
+    {% endif %}
+</section>
+{% else %}
+<div class="auth-required">
+    <div class="auth-icon">🔒</div>
+    <h3 class="auth-title">ログインが必要です</h3>
+    <p class="auth-description">農薬記録機能をご利用いただくには、ログインが必要です。</p>
+    <div class="auth-actions">
+        <a href="{{ url_for('login') }}" class="btn btn-primary">ログイン</a>
+        <a href="{{ url_for('register') }}" class="btn btn-secondary">新規登録</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
