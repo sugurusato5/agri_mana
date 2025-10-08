@@ -1,29 +1,44 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    {% for message in get_flashed_messages() %}
-        <p>{{ message }}</p>
-    {% endfor %}
-    <h2>Register</h2>
-    <form action="" method="post">
-        <label for="name">Username:</label>
-        <br>
-        <input type="text" name="name" id="name">
-        <br>
-        <label for="password">Password:</label>
-        <br>
-        <input type="password" name="password" id="password">
-        <br>
-        <label for="email">Email:</label>
-        <br>
-        <input type="email" name="email" id="email">
-        <br>
-        <input type="submit" value="Join">
-    </form>
-</body>
-</html>
+{% extends 'base.html' %}
+
+{% block title %}新規登録 - Agri Manager{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h2 class="auth-title">🌱 新規登録</h2>
+            <p class="auth-description">アカウントを作成して農業管理を始めましょう</p>
+        </div>
+
+        <form action="" method="post" class="auth-form">
+            <div class="form-group">
+                <label for="name" class="form-label">ユーザー名</label>
+                <input type="text" name="name" id="name" class="form-control" placeholder="ユーザー名を入力してください" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email" class="form-label">メールアドレス</label>
+                <input type="email" name="email" id="email" class="form-control" placeholder="your.email@example.com"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">パスワード</label>
+                <input type="password" name="password" id="password" class="form-control"
+                    placeholder="安全なパスワードを入力してください" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg auth-submit">
+                <span class="btn-icon">✨</span>
+                アカウント作成
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>すでにアカウントをお持ちの方は
+                <a href="{{ url_for('login') }}" class="auth-link">こちらからログイン</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

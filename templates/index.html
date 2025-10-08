@@ -1,18 +1,90 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>農作業管理アプリ</title>
-</head>
-<body>
-    {% for message in get_flashed_messages() %}
-        <p>{{ message }}</p>
-    {% endfor %}
-    {% if current_user.is_authenticated %}
-        <p>{{ current_user.name }} さんこんにちは</p>
+{% extends "base.html" %}
+
+{% block title %}ホーム - Agri Manager{% endblock %}
+
+{% block content %}
+<!-- Welcome Section -->
+<section class="welcome-section">
+    <div class="welcome-content">
+        <h2 class="section-title">🌾 農業管理ダッシュボード</h2>
+        <p class="section-description">日々の農業活動を記録し、効率的に管理しましょう</p>
+    </div>
+</section>
+
+<!-- Create Message Section -->
+{% if current_user.is_authenticated %}
+<section class="create-section">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">📝 新しい記録を作成</h3>
+        </div>
+        <div class="card-body">
+            <form action="{{ url_for('index') }}" method="post" class="create-form">
+                <div class="form-group">
+                    <label for="message" class="form-label">今日の記録</label>
+                    <textarea name="content" id="message" class="form-control"
+                        placeholder="今日の作業内容や気づいたこと、天候の様子などを記録してください..." rows="4" required></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <span class="btn-icon">➕</span>
+                        記録を作成
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Messages List Section -->
+<section class="messages-section">
+    <div class="section-header">
+        <h3 class="section-title">📋 記録一覧</h3>
+        <div class="section-actions">
+            <span class="message-count">{{ messages|length }}件の記録</span>
+        </div>
+    </div>
+
+    {% if messages %}
+    <div class="messages-grid">
+        {% for message in messages %}
+        <article class="message-card">
+            <div class="message-header">
+                <div class="user-info">
+                    <img src="http://www.gravatar.com/avatar/{{ message.user.email }}?d=identicon&s=64"
+                        alt="{{ message.user.name }}" class="user-avatar">
+                    <div class="user-details">
+                        <span class="user-name">{{ message.user.name }}</span>
+                        <time class="message-date">{{ message.pub_date }}</time>
+                    </div>
+                </div>
+                {% if message.user == current_user %}
+                <div class="message-actions">
+                    <form action="{{ url_for('delete', message_id=message.id) }}" method="post" class="delete-form">
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('この記録を削除しますか？')">
+                            <span class="btn-icon">🗑️</span>
+                            削除
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+            <div class="message-content">
+                <p>{{ message.content }}</p>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
     {% else %}
-        <p>ログインしていません</p>
+    <div class="empty-state">
+        <div class="empty-icon">📝</div>
+        <h4 class="empty-title">まだ記録がありません</h4>
+        <p class="empty-description">最初の記録を作成して、農業管理を始めましょう！</p>
+        {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('login') }}" class="btn btn-primary">ログインして開始</a>
+        {% endif %}
+    </div>
     {% endif %}
-</body>
-</html>
+</section>
+{% endblock %}

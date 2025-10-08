@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Agri Manager - 農業管理システム">
+    <meta name="author" content="Agri Manager">
+    <title>{% block title %}Agri Manager{% endblock %}</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- Additional CSS for specific pages -->
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <h1><a href="{{ url_for('index') }}" class="brand-link">🌱 Agri Manager</a></h1>
+            </div>
+            <div class="navbar-nav">
+                {% if current_user.is_authenticated %}
+                    <span class="user-info">こんにちは、{{ current_user.name }}さん</span>
+                    <a href="{{ url_for('logout') }}" class="nav-link">ログアウト</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-link">ログイン</a>
+                    <a href="{{ url_for('register') }}" class="nav-link btn btn-primary">新規登録</a>
+
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Flash Messages -->
+            {% for message in get_flashed_messages() %}
+            <div class="alert alert-info">
+                <span class="alert-icon">ℹ️</span>
+                {{ message }}
+            </div>
+            {% endfor %}
+
+            <!-- Page Content -->
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Agri Manager. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>
