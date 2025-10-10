@@ -63,3 +63,4 @@ class PesticideRecord(Model):
 
 db.create_tables([User, Message, PesticideRecord])
 db.pragma("foreign_keys", 1, permanent=True)  # on_deleteを動作させるオプション設定を追加
+

@@ -16,7 +16,7 @@
 <section class="create-section">
     <div class="card">
         <div class="card-header">
-            <h3 class="card-title">💊 新しい農薬記録を作成</h3>
+            <h3 class="card-title">💊 農薬記録を追加</h3>
         </div>
         <div class="card-body">
             <form action="{{ url_for('pesticide') }}" method="post" class="create-form">
@@ -24,12 +24,12 @@
                     <div class="form-group">
                         <label for="pesticide_name" class="form-label">農薬名 *</label>
                         <input type="text" name="pesticide_name" id="pesticide_name" class="form-control"
-                            placeholder="例: アブラムシ防除剤" required>
+                            placeholder="" required>
                     </div>
                     <div class="form-group">
                         <label for="active_ingredient" class="form-label">有効成分</label>
                         <input type="text" name="active_ingredient" id="active_ingredient" class="form-control"
-                            placeholder="例: アセタミプリド">
+                            placeholder="">
                     </div>
                 </div>
 
@@ -94,7 +94,7 @@
 
                 <div class="form-actions">
                     <button type="submit" class="btn btn-success btn-lg">
-                        <span class="btn-icon">➕</span>
+                        <span class="btn-icon"></span>
                         記録を作成
                     </button>
                 </div>
@@ -104,6 +104,7 @@
 </section>
 
 <!-- Records List Section -->
+<br>
 <section class="records-section">
     <div class="section-header">
         <h3 class="section-title">📋 農薬使用記録一覧</h3>
@@ -120,22 +121,11 @@
                 <div class="record-info">
                     <h4 class="record-title">{{ record.pesticide_name }}</h4>
                     <div class="record-meta">
-                        <span class="record-crop">🌱 {{ record.target_crop }}</span>
                         <time class="record-date">{{ record.application_date.strftime('%Y年%m月%d日') }}</time>
+                        <br><span class="record-crop">{{ record.target_crop }}</span>
                     </div>
                 </div>
-                {% if record.user == current_user %}
-                <div class="record-actions">
-                    <form action="{{ url_for('delete_pesticide', record_id=record.id) }}" method="post"
-                        class="delete-form">
-                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('この記録を削除しますか？')">
-                            <span class="btn-icon">🗑️</span>
-                            削除
-                        </button>
-                    </form>
-                </div>
-                {% endif %}
-            </div>
+
             <div class="record-content">
                 <div class="record-details">
                     {% if record.active_ingredient %}
@@ -169,12 +159,24 @@
                     </div>
                     {% endif %}
                 </div>
+                
                 {% if record.notes %}
                 <div class="record-notes">
-                    <p>{{ record.notes }}</p>
+                    <p>備考：{{ record.notes }}</p>
                 </div>
                 {% endif %}
             </div>
+                {% if record.user == current_user %}
+                <div class="record-actions">
+                    <form action="{{ url_for('delete_pesticide', record_id=record.id) }}" method="post" class="delete-form">
+                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('この記録を削除しますか？')">
+                                <span class="btn-icon">🗑️</span>
+                                削除
+                            </button>
+                        </form>
+                    </div>
+                    {% endif %}
+                    </div>
         </article>
         {% endfor %}
     </div>

@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+
+{% block title %}農薬検索 - Agri Manager{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+
+{% endif %}
+
+    <h1>農薬データベース検索</h1>
+    <form method="POST">
+        <input type="text" name="keyword" placeholder="農薬名や用途を入力">
+        <button type="submit">検索</button>
+    </form>
+
+    {% if result %}
+        <h2>検索結果</h2>
+        <table border="1">
+            <tr>
+                <th>登録番号</th><th>農薬名</th><th>有効成分</th><th>用途</th><th>剤型</th><th>登録日</th>
+            </tr>
+            {% for row in result %}
+            <tr>
+                <td>{{ row[0] }}</td><td>{{ row[1] }}</td><td>{{ row[2] }}</td>
+                <td>{{ row[3] }}</td><td>{{ row[4] }}</td><td>{{ row[5] }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% endif %}
+<!-- 
+<section class="welcome-section">
+    <div class="welcome-content">
+        <h2 class="section-title">🔍 農薬検索</h2>
+        <p class="section-description">農薬登録情報提供システムから農薬を検索し、記録を作成できます</p>
+    </div>
+</section>
+
+Search Section
+<section class="search-section">
+    <div class="card">
+        <div class="card-header">
+            <!-- <h3 class="card-title">🔎 農薬を検索</h3>
+        </div>
+        <div class="card-body">
+            <form action="{{ url_for('pesticide_search') }}" method="post" class="search-form">
+                <div class="search-input-group">
+                    <input type="text" name="search_query" id="search_query" class="form-control search-input"
+                        placeholder="農薬名、有効成分、対象病害虫、対象作物で検索..." value="{{ search_query or '' }}" required>
+                    <button type="submit" class="btn btn-primary search-btn">
+                        <span class="btn-icon">🔍</span>
+                        検索
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section> -->
+
+<!-- Search Results Section
+{% if search_results %}
+<section class="results-section">
+    <div class="section-header">
+        <h3 class="section-title">📋 検索結果</h3>
+        <div class="section-actions">
+            <span class="result-count">{{ search_results|length }}件の農薬が見つかりました</span>
+        </div>
+    </div> -->
+
+    <!-- <div class="search-results-grid">
+        {% for pesticide in search_results %}
+        <div class="pesticide-card">
+            <div class="pesticide-header">
+                <h4 class="pesticide-name">{{ pesticide.name }}</h4>
+                <span class="registration-number">登録番号: {{ pesticide.registration_number }}</span>
+            </div>
+
+            <div class="pesticide-details">
+                <div class="detail-row">
+                    <span class="detail-label">有効成分:</span>
+                    <span class="detail-value">{{ pesticide.active_ingredient or '記載なし' }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">用途:</span>
+                    <span class="detail-value">{{ pesticide.purpose or '記載なし' }}</span>
+                </div>
+                <div class="detail-row"> -->
+                    <!-- <span class="detail-label">剤型:</span>
+                    <span class="detail-value">{{ pesticide.formulation or '記載なし' }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">登録日:</span>
+                    <span class="detail-value">{{ pesticide.registration_date or '記載なし' }}</span>
+                </div>
+            </div>
+
+            <div class="pesticide-actions">
+                <button type="button" class="btn btn-success record-btn"
+                    onclick="openRecordModal('{{ pesticide.registration_number }}', '{{ pesticide.name }}', '{{ pesticide.active_ingredient or '' }}', '{{ pesticide.purpose or '' }}', '')">
+                    <span class="btn-icon">➕</span>
+                    記録を作成
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% elif search_query %}
+<section class="no-results-section">
+    <div class="card">
+        <div class="card-body text-center">
+            <div class="no-results-icon">🔍</div>
+            <h4 class="no-results-title">検索結果が見つかりませんでした</h4>
+            <p class="no-results-description">「{{ search_query }}」に一致する農薬が見つかりませんでした。<br>別のキーワードで検索してみてください。</p>
+        </div>
+    </div>
+</section>
+{% endif %} -->
+<!-- Record Creation Modal
+<div id="recordModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">農薬記録を作成</h3>
+            <span class="close" onclick="closeRecordModal()">&times;</span>
+        </div>
+        <div class="modal-body">
+            <form id="recordForm" class="record-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="modal_pesticide_name" class="form-label">農薬名</label>
+                        <input type="text" id="modal_pesticide_name" name="pesticide_name" class="form-control"
+                            readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="modal_active_ingredient" class="form-label">有効成分</label>
+                        <input type="text" id="modal_active_ingredient" name="active_ingredient" class="form-control"
+                            readonly>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="modal_target_crop" class="form-label">対象作物 *</label>
+                        <input type="text" id="modal_target_crop" name="target_crop" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="modal_target_pest" class="form-label">対象病害虫</label>
+                        <input type="text" id="modal_target_pest" name="target_pest" class="form-control">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="modal_application_date" class="form-label">散布日 *</label>
+                        <input type="date" id="modal_application_date" name="application_date" class="form-control"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label for="modal_weather_condition" class="form-label">天候条件</label>
+                        <select id="modal_weather_condition" name="weather_condition" class="form-control">
+                            <option value="">選択してください</option>
+                            <option value="晴れ">晴れ</option>
+                            <option value="曇り">曇り</option>
+                            <option value="雨">雨</option>
+                            <option value="風が強い">風が強い</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="modal_amount_used" class="form-label">使用量</label>
+                        <input type="number" id="modal_amount_used" name="amount_used" class="form-control" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="modal_unit" class="form-label">単位</label>
+                        <select id="modal_unit" name="unit" class="form-control"> -->
+                            <!-- <option value="ml">ml</option>
+                            <option value="g">g</option>
+                            <option value="L">L</option>
+                            <option value="kg">kg</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="modal_concentration" class="form-label">希釈倍率</label>
+                        <input type="number" id="modal_concentration" name="concentration" class="form-control"
+                            step="1">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="modal_notes" class="form-label">備考</label>
+                    <textarea id="modal_notes" name="notes" class="form-control" rows="3"
+                        placeholder="使用時の注意点や効果など..."></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeRecordModal()">キャンセル</button>
+                    <button type="submit" class="btn btn-success">
+                        <span class="btn-icon">➕</span>
+                        記録を作成
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div> -->
+
+<!-- <script>
+    // 記録作成モーダルを開く
+    function openRecordModal(pesticideId, pesticideName, activeIngredient, targetPests, targetCrops) {
+        document.getElementById('modal_pesticide_name').value = pesticideName;
+        document.getElementById('modal_active_ingredient').value = activeIngredient;
+        document.getElementById('modal_target_pest').value = targetPests;
+
+        // 今日の日付をデフォルトに設定
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('modal_application_date').value = today;
+
+        document.getElementById('recordModal').style.display = 'block';
+    }
+
+    // 記録作成モーダルを閉じる
+    function closeRecordModal() {
+        document.getElementById('recordModal').style.display = 'none';
+        document.getElementById('recordForm').reset();
+    }
+
+    // モーダルの外側をクリックしたときに閉じる
+    window.onclick = function (event) {
+        const modal = document.getElementById('recordModal');
+        if (event.target == modal) {
+            closeRecordModal();
+        }
+    }
+
+    // フォーム送信処理
+    document.getElementById('recordForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const formData = new FormData(this);
+        const data = Object.fromEntries(formData.entries());
+
+        try {
+            const response = await fetch('/create_pesticide_record', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                alert(result.message);
+                closeRecordModal();
+                // 農薬記録ページにリダイレクト
+                window.location.href = '/pesticide';
+            } else {
+                alert('エラー: ' + result.message);
+            }
+        } catch (error) {
+            alert('エラーが発生しました: ' + error.message);
+        }
+    });
+</script> -->
+{% endblock %} -->

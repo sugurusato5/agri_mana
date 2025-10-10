@@ -32,6 +32,9 @@
             </div>
             <div class="navbar-nav">
                 {% if current_user.is_authenticated %}
+                <a href="{{ url_for('index') }}" class="nav-link">📋 記録</a>
+                <a href="{{ url_for('pesticide') }}" class="nav-link">💊 農薬記録</a>
+                <a href="{{ url_for('pesticide_search') }}" class="nav-link">🔍 農薬検索</a>
                 <span class="user-info">こんにちは、{{ current_user.name }}さん</span>
                 <a href="{{ url_for('logout') }}" class="nav-link">ログアウト</a>
                 {% else %}
