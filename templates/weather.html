@@ -1,13 +1,23 @@
-<h2>{{ user.name }} さんの天気情報</h2>
-<p>座標: {{ user.latitude }}, {{ user.longitude }}</p>
+{% extends "base.html" %}
 
-{% if weather.error %}
-<p>{{ weather.error }}</p>
-{% else %}
-<ul>
-    <li>天気: {{ weather.description }}</li>
-    <li>気温: {{ weather.temperature }} ℃</li>
-    <li>湿度: {{ weather.humidity }} %</li>
-    <li>風速: {{ weather.wind_speed }} m/s</li>
-</ul>
-{% endif %}
+{% block title %}☀️天気情報☀️ - Agri Manager{% endblock %}
+
+{% block content %}
+
+<section class="weather-section">
+    <div class="weather-card">
+        <h2>🌤 今日の畑の天気</h2>
+
+        {% if weather %}
+        <div class="weather-info">
+            <p>気温: <strong>{{ weather.temperature }}℃</strong></p>
+            <p>天気: <strong>{{ weather.description }}</strong></p>
+            <p>湿度: {{ weather.humidity }}%</p>
+            <p>風速: {{ weather.wind_speed }} m/s</p>
+        </div>
+        {% else %}
+        <p class="no-data">天気情報を取得できませんでした。</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

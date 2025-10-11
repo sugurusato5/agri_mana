@@ -957,3 +957,35 @@ body {
         --primary-color: #000000;
     }
 }
+
+/* weather.html */
+.weather-section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 80vh;
+    background: linear-gradient(to bottom right, #e3f2fd, #bbdefb);
+}
+
+.weather-card {
+    background: white;
+    padding: 30px 40px;
+    border-radius: 20px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    text-align: center;
+    max-width: 400px;
+}
+
+.weather-card h2 {
+    color: #2196f3;
+    margin-bottom: 20px;
+}
+
+.weather-info p {
+    font-size: 18px;
+    margin: 8px 0;
+}
+
+.no-data {
+    color: #888;
+}

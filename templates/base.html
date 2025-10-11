@@ -27,7 +27,7 @@
             margin-bottom: 10px;
         }
     </style>
-    
+
     <!-- Additional CSS for specific pages -->
     {% block extra_css %}{% endblock %}
 </head>
@@ -44,6 +44,7 @@
                 <a href="{{ url_for('index') }}" class="nav-link">📋 作業記録</a>
                 <a href="{{ url_for('pesticide') }}" class="nav-link">💊 農薬記録</a>
                 <a href="{{ url_for('pesticide_search') }}" class="nav-link">🔍 農薬検索</a>
+                <a href="{{ url_for('show_weather', user_id=current_user.id)  }}" class="nav-link">☀️天気情報</a>
                 <span class="user-info">こんにちは、{{ current_user.name }}さん</span>
                 <a href="{{ url_for('logout') }}" class="nav-link">ログアウト</a>
                 {% else %}

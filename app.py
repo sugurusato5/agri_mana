@@ -13,7 +13,7 @@ import os
 
 load_dotenv(override=True)
 
-API_KEY = "70ccf0db5329397c4216cdc3559fcfbb"
+API_KEY = os.environ.get("OPENAI_API_KEY")
 
 app = Flask(__name__)
 app.secret_key = "secret"  # 秘密鍵
@@ -116,9 +116,12 @@ def index():
         Message.create(user=current_user, content=request.form["content"], record_date=record_date)
     messages = (
         Message.select()
-        .where(Message.reply_to.is_null(True))
-        .order_by(Message.record_date.desc(), Message.pub_date.desc(), Message.id.desc())
+        # .where( Message.reply_to.is_null(True))
+        .where(Message.user == current_user).order_by(
+            Message.record_date.desc(), Message.pub_date.desc(), Message.id.desc()
+        )
     )
+
     return render_template("index.html", messages=messages)
 
 
