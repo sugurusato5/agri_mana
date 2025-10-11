@@ -13,7 +13,7 @@ import os
 
 load_dotenv(override=True)
 
-API_KEY = os.environ("OPENAI_API_KEY")
+# API_KEY = os.environ("OPENAI_API_KEY")
 
 app = Flask(__name__)
 app.secret_key = "secret"  # 秘密鍵
@@ -369,6 +369,24 @@ def migrate_csv_to_db():
 
 # # Flask起動時に実行
 # migrate_csv_to_db()
+
+# 天気情報取得関数
+def get_weather(lat, lon):
+    if not lat or not lon:
+        return {"error": "座標がありません"}
+    url = "https://api.openweathermap.org/data/2.5/weather"
+    params = {"lat": lat, "lon": lon, "appid": API_KEY, "units": "metric", "lang": "ja"}
+    r = requests.get(url, params=params)
+    if r.status_code == 200:
+        data = r.json()
+        return {
+            "temperature": data["main"]["temp"],
+            "description": data["weather"][0]["description"],
+            "humidity": data["main"]["humidity"],
+            "wind_speed": data["wind"]["speed"],
+        }
+    else:
+        return {"error": "天気情報取得失敗"}
 
 
 if __name__ == "__main__":
