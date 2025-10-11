@@ -64,7 +64,7 @@ def login():
         user = User.select().where(User.email == request.form["email"]).first()
         if user is not None and check_password_hash(user.password, request.form["password"]):
             login_user(user)
-            flash(f"ようこそ！ {user.name} さん")
+            # flash(f"ようこそ！ {user.name} さん")
             return redirect(url_for("index"))
         # NGならフラッシュメッセージを設定
         flash("認証に失敗しました")
@@ -183,57 +183,6 @@ def delete_pesticide(record_id):
         flash("無効な操作です")
 
     return redirect(url_for("pesticide"))
-
-
-# # 農薬検索ページ
-# @app.route("/pesticide_search", methods=["GET", "POST"])
-# @login_required
-# def pesticide_search():
-#     if request.method == "POST":
-#         search_query = request.form.get("search_query", "").strip()
-#         search_results = []
-
-#         if search_query:
-#             try:
-#                 conn = sqlite3.connect("noyaku.db")
-#                 cursor = conn.cursor()
-
-#                 # 農薬名で検索
-#                 cursor.execute(
-#                     """
-#                     SELECT 登録番号, 農薬の名称, 有効成分, 用途, 剤型名, 登録年月日
-#                     FROM noyaku
-#                     WHERE 農薬の名称 LIKE ? OR 有効成分 LIKE ? OR 用途 LIKE ?
-#                     ORDER BY 農薬の名称
-#                     LIMIT 50
-#                     """,
-#                     (f"%{search_query}%", f"%{search_query}%", f"%{search_query}%"),
-#                 )
-
-#                 results = cursor.fetchall()
-#                 conn.close()
-
-#                 # 結果を辞書形式に変換
-#                 for row in results:
-#                     search_results.append(
-#                         {
-#                             "registration_number": row[0],
-#                             "name": row[1],
-#                             "active_ingredient": row[2],
-#                             "purpose": row[3],
-#                             "formulation": row[4],
-#                             "registration_date": row[5],
-#                         }
-#                     )
-
-#             except Exception as e:
-#                 flash(f"検索エラーが発生しました: {str(e)}")
-
-#         return render_template(
-#             "pesticide_search.html", search_query=search_query, search_results=search_results
-#         )
-
-#     return render_template("pesticide_search.html")
 
 
 # 検索結果から農薬記録を作成
