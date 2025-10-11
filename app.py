@@ -13,7 +13,7 @@ import os
 
 load_dotenv(override=True)
 
-# API_KEY = os.environ("OPENAI_API_KEY")
+API_KEY = "70ccf0db5329397c4216cdc3559fcfbb"
 
 app = Flask(__name__)
 app.secret_key = "secret"  # 秘密鍵
@@ -370,6 +370,7 @@ def migrate_csv_to_db():
 # # Flask起動時に実行
 # migrate_csv_to_db()
 
+
 # 天気情報取得関数
 def get_weather(lat, lon):
     if not lat or not lon:
@@ -387,6 +388,17 @@ def get_weather(lat, lon):
         }
     else:
         return {"error": "天気情報取得失敗"}
+
+
+# 天気表示ルート
+@app.route("/weather/<int:user_id>")
+def show_weather(user_id):
+    user = User.get_or_none(User.id == user_id)
+    if not user:
+        return "ユーザーが存在しません"
+
+    weather = get_weather(user.latitude, user.longitude)
+    return render_template("weather.html", user=user, weather=weather)
 
 
 if __name__ == "__main__":

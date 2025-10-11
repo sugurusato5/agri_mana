@@ -1,0 +1,13 @@
+<h2>{{ user.name }} さんの天気情報</h2>
+<p>座標: {{ user.latitude }}, {{ user.longitude }}</p>
+
+{% if weather.error %}
+<p>{{ weather.error }}</p>
+{% else %}
+<ul>
+    <li>天気: {{ weather.description }}</li>
+    <li>気温: {{ weather.temperature }} ℃</li>
+    <li>湿度: {{ weather.humidity }} %</li>
+    <li>風速: {{ weather.wind_speed }} m/s</li>
+</ul>
+{% endif %}
