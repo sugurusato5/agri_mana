@@ -324,7 +324,7 @@ def pesticide_search():
         )
         result = cursor.fetchall()
         conn.close()
-    return render_template(url_for("pesticide_search"), result=result, keyword=keyword)
+    return render_template("pesticide_search.html", result=result, keyword=keyword)
 
 
 # csvファイルをマイグレ
