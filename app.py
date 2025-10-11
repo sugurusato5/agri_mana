@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, flash, url_for, jsonify
+from flask import Flask, render_template, request, redirect, flash, url_for, jsonify, send_file
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import LoginManager, login_user, logout_user, current_user, login_required
 from config import User, Message, PesticideRecord
@@ -6,6 +6,7 @@ from peewee import IntegrityError
 import sqlite3
 import requests
 import pandas as pd
+import io
 
 app = Flask(__name__)
 app.secret_key = "secret"  # 秘密鍵
@@ -234,26 +235,32 @@ def get_wagri_details(registration_number):
         return {"error": f"取得失敗: {response.status_code}"}
 
 
-# 検索機能
-# @app.route("/pesticide_search", methods=["GET", "POST"])
-# def pesticide_search():
-#     result = []
-#     keyword = ""
-#     if request.method == "POST":
-#         keyword = request.form["keyword"]
-#         conn = sqlite3.connect("db.sqlite")
-#         cursor = conn.cursor()
-#         cursor.execute(
-#             """
-#             SELECT * FROM noyaku
-#             WHERE 農薬の種類 LIKE '%' || :keyword || '%'
-#             OR 成分名 LIKE '%' || :keyword || '%';
-#             """,
-#             {"keyword": keyword},
-#         )
-#         result = cursor.fetchall()
-#         conn.close()
-#     return render_template("pesticide_search.html", result=result, keyword=keyword)
+# 農薬データのエクセルダウンロード
+@app.route("/download_noyaku_excel")
+def download_noyaku_excel():
+    try:
+        # SQLite からデータを取得
+        conn = sqlite3.connect("db.sqlite")
+        df = pd.read_sql_query("SELECT * FROM pesticide_records", conn)
+        conn.close()
+
+        # メモリ上にExcelファイルを作成
+        output = io.BytesIO()
+        with pd.ExcelWriter(output, engine="openpyxl") as writer:
+            df.to_excel(writer, index=False, sheet_name="noyaku_data")
+
+        output.seek(0)  # ファイル先頭に戻す
+
+        # ダウンロードレスポンスを返す
+        return send_file(
+            output,
+            as_attachment=True,
+            download_name="noyaku_data.xlsx",
+            mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+
+    except Exception as e:
+        return f"エラーが発生しました: {e}"
 
 
 @app.route("/pesticide_search", methods=["GET", "POST"])
