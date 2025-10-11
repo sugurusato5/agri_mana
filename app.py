@@ -5,6 +5,7 @@ from config import User, Message, PesticideRecord
 from peewee import IntegrityError
 import sqlite3
 import requests
+import pandas as pd
 
 app = Flask(__name__)
 app.secret_key = "secret"  # 秘密鍵
@@ -289,7 +290,7 @@ def pesticide_search():
     result = None
     if request.method == "POST":
         keyword = request.form["keyword"]
-        conn = sqlite3.connect("noyaku.db")
+        conn = sqlite3.connect("db.sqlite")
         cursor = conn.cursor()
         cursor.execute(
             """
@@ -308,16 +309,18 @@ def pesticide_search():
 # def migrate_csv_to_db():
 #     try:
 #         # CSVファイルのパス（プロジェクト内にあるもの）
-#         with open('noyaku.csv', 'r', encoding='utf-8', errors='ignore') as f:
-#             df = pd.read_csv(f, sep='\t')  # ←タブで区切られてる場合
+#         with open("noyaku.csv", "r", encoding="utf-8", errors="ignore") as f:
+#             df = pd.read_csv(f, sep=",")
 #         # SQLiteに保存
-#         conn = sqlite3.connect("noyaku.db")
+#         conn = sqlite3.connect("db.sqlite")
 #         df.to_sql("noyaku", conn, if_exists="replace", index=False)
 #         conn.close()
 #         print("CSVからデータベースへのマイグレート成功！")
 #     except Exception as e:
 #         print(f"マイグレート失敗: {e}")
-# Flask起動時に実行
+
+
+# # Flask起動時に実行
 # migrate_csv_to_db()
 
 
