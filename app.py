@@ -55,7 +55,9 @@ def register():
                 latitude=request.form.get("latitude"),
                 longitude=request.form.get("longitude"),
             )
+            flash("ユーザー登録が完了しました！")
             return redirect(url_for("index"))
+            # return render_template("index.html")
         except IntegrityError as e:
             flash(f"{e}")
     return render_template("register.html")
@@ -281,15 +283,17 @@ def get_wagri_details(registration_number):
 
 
 # 散布記録をエクセルでダウンロード（特定のカラムを指定）
-@app.route("/export_noyaku_excel")
-def export_noyaku_excel():
+@app.route("/export_noyaku_excel/<int:user_id>")
+def export_noyaku_excel(user_id):
     try:
         # ✅ エクスポートしたいカラムを指定
         selected_columns = ["pesticide_name", "application_date", "target_crop"]
         columns_str = ", ".join(selected_columns)
 
         conn = sqlite3.connect("db.sqlite")
-        df = pd.read_sql_query(f"SELECT {columns_str} FROM pesticide_records;", conn)
+        df = pd.read_sql_query(
+            f"SELECT {columns_str} FROM pesticide_records WHERE user_id = ?;", conn, params=(user_id,)
+        )
         conn.close()
 
         # ✅ Excel作成（メモリ上）
@@ -338,10 +342,10 @@ def pesticide_search():
                 登録年月日 AS registration_date
             FROM noyaku
             WHERE 農薬の名称 LIKE '%' || :keyword || '%'
-               OR 有効成分 LIKE '%' || :keyword || '%'
-               OR 用途 LIKE '%' || :keyword || '%'
-               OR 農薬の種類 LIKE '%' || :keyword || '%'
-               OR 正式名称 LIKE '%' || :keyword || '%';
+                OR 有効成分 LIKE '%' || :keyword || '%'
+                OR 用途 LIKE '%' || :keyword || '%'
+                OR 農薬の種類 LIKE '%' || :keyword || '%'
+                OR 正式名称 LIKE '%' || :keyword || '%';
             """,
             {"keyword": search_query},
         )
@@ -402,6 +406,11 @@ def show_weather(user_id):
 
     weather = get_weather(user.latitude, user.longitude)
     return render_template("weather.html", user=user, weather=weather)
+
+
+# @app.route("/")
+# def index():
+#     return render_template("index.html")
 
 
 if __name__ == "__main__":
