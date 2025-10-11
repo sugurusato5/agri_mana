@@ -89,7 +89,7 @@ def unregister():
 
 
 # メッセージ登録フォームの表示・投稿・一覧表示
-@app.route("/pesticide", methods=["GET", "POST"])
+@app.route("/", methods=["GET", "POST"])
 def index():
     if request.method == "POST" and current_user.is_authenticated:
         # 日付データの取得と処理
