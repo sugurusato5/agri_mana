@@ -8,6 +8,12 @@ import requests
 import pandas as pd
 import io
 from datetime import datetime
+from dotenv import load_dotenv
+import os
+
+load_dotenv(override=True)
+
+API_KEY = os.environ("OPENAI_API_KEY")
 
 app = Flask(__name__)
 app.secret_key = "secret"  # 秘密鍵
@@ -46,6 +52,8 @@ def register():
                 name=request.form["name"],
                 email=request.form["email"],
                 password=generate_password_hash(request.form["password"]),
+                latitude=request.form.get("latitude"),
+                longitude=request.form.get("longitude"),
             )
             return render_template("index.html")
         except IntegrityError as e:

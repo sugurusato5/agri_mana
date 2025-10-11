@@ -20,6 +20,8 @@ class User(UserMixin, Model):
     name = CharField(unique=True)
     email = CharField(unique=True)
     password = TextField()
+    latitude = FloatField(null=True)  # 緯度
+    longitude = FloatField(null=True)  # 経度
 
     class Meta:
         database = db
@@ -63,4 +65,3 @@ class PesticideRecord(Model):
 
 db.create_tables([User, Message, PesticideRecord])
 db.pragma("foreign_keys", 1, permanent=True)  # on_deleteを動作させるオプション設定を追加
-

@@ -27,6 +27,33 @@
                 <input type="password" name="password" id="password" class="form-control"
                     placeholder="安全なパスワードを入力してください" required>
             </div>
+            <!-- 座標用 hidden フィールド -->
+            <input type="hidden" name="latitude" id="latitude">
+            <input type="hidden" name="longitude" id="longitude">
+            
+            <div id="map"></div>
+<!-- 地図から座標取得 -->
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        const map = L.map('map').setView([35.681236, 139.767125], 13); // 初期座標（東京駅）
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        let marker;
+
+        map.on('click', function (e) {
+            const { lat, lng } = e.latlng;
+            document.getElementById('latitude').value = lat;
+            document.getElementById('longitude').value = lng;
+
+            if (marker) {
+                marker.setLatLng(e.latlng);
+            } else {
+                marker = L.marker(e.latlng).addTo(map);
+            }
+        });
+    </script>
 
             <button type="submit" class="btn btn-primary btn-lg auth-submit">
                 <span class="btn-icon">✨</span>

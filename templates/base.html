@@ -19,6 +19,15 @@
     <!-- CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 
+    <!-- leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        #map {
+            height: 400px;
+            margin-bottom: 10px;
+        }
+    </style>
+    
     <!-- Additional CSS for specific pages -->
     {% block extra_css %}{% endblock %}
 </head>
