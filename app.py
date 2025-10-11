@@ -285,12 +285,34 @@ def get_wagri_details(registration_number):
         return {"error": f"取得失敗: {response.status_code}"}
 
 
+# 検索機能仮
+# @app.route("/pesticide_search", methods=["GET", "POST"])
+# def pesticide_search():
+#     result = None
+#     if request.method == "POST":
+#         keyword = request.form["keyword"]
+#         conn = sqlite3.connect("db.sqlite")
+#         cursor = conn.cursor()
+#         cursor.execute(
+#             """
+#             SELECT 登録番号, 農薬の名称, 有効成分, 用途, 剤型名, 登録年月日
+#             FROM noyaku
+#             WHERE 農薬の名称 LIKE ? OR 用途 LIKE ?
+#         """,
+#             ("%" + keyword + "%", "%" + keyword + "%"),
+#         )
+#         result = cursor.fetchall()
+#         conn.close()
+#     return render_template("pesticide_search", result=result)
+
+
 @app.route("/pesticide_search", methods=["GET", "POST"])
 def pesticide_search():
-    result = None
+    result = []
+    keyword = ""
     if request.method == "POST":
         keyword = request.form["keyword"]
-        conn = sqlite3.connect("db.sqlite")
+        conn = sqlite3.connect("noyaku.db")
         cursor = conn.cursor()
         cursor.execute(
             """
@@ -302,22 +324,22 @@ def pesticide_search():
         )
         result = cursor.fetchall()
         conn.close()
-    return render_template("pesticide_search", result=result)
+    return render_template(url_for("pesticide_search"), result=result, keyword=keyword)
 
 
 # csvファイルをマイグレ
-# def migrate_csv_to_db():
-#     try:
-#         # CSVファイルのパス（プロジェクト内にあるもの）
-#         with open("noyaku.csv", "r", encoding="utf-8", errors="ignore") as f:
-#             df = pd.read_csv(f, sep=",")
-#         # SQLiteに保存
-#         conn = sqlite3.connect("db.sqlite")
-#         df.to_sql("noyaku", conn, if_exists="replace", index=False)
-#         conn.close()
-#         print("CSVからデータベースへのマイグレート成功！")
-#     except Exception as e:
-#         print(f"マイグレート失敗: {e}")
+def migrate_csv_to_db():
+    try:
+        # CSVファイルのパス（プロジェクト内にあるもの）
+        with open("noyaku.csv", "r", encoding="utf-8", errors="ignore") as f:
+            df = pd.read_csv(f, sep=",")
+        # SQLiteに保存
+        conn = sqlite3.connect("db.sqlite")
+        df.to_sql("noyaku", conn, if_exists="replace", index=False)
+        conn.close()
+        print("CSVからデータベースへのマイグレート成功！")
+    except Exception as e:
+        print(f"マイグレート失敗: {e}")
 
 
 # # Flask起動時に実行

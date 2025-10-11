@@ -5,8 +5,6 @@
 {% block content %}
 <!-- Header Section -->
 
-
-
     <h1>農薬データベース検索</h1>
     <form method="POST">
         <input type="text" name="keyword" placeholder="農薬名や用途を入力">
@@ -35,7 +33,7 @@
     </div>
 </section>
 
-Search Section
+<!-- Search Section -->
 <section class="search-section">
     <div class="card">
         <div class="card-header">
@@ -56,7 +54,7 @@ Search Section
     </div>
 </section>
 
-<!-- Search Results Section
+Search Results Section
 {% if search_results %}
 <section class="results-section">
     <div class="section-header">
@@ -64,9 +62,9 @@ Search Section
         <div class="section-actions">
             <span class="result-count">{{ search_results|length }}件の農薬が見つかりました</span>
         </div>
-    </div> -->
+    </div>
 
-    <!-- <div class="search-results-grid">
+    <div class="search-results-grid">
         {% for pesticide in search_results %}
         <div class="pesticide-card">
             <div class="pesticide-header">
@@ -83,8 +81,8 @@ Search Section
                     <span class="detail-label">用途:</span>
                     <span class="detail-value">{{ pesticide.purpose or '記載なし' }}</span>
                 </div>
-                <div class="detail-row"> -->
-                    <!-- <span class="detail-label">剤型:</span>
+                <div class="detail-row">
+                    <span class="detail-label">剤型:</span>
                     <span class="detail-value">{{ pesticide.formulation or '記載なし' }}</span>
                 </div>
                 <div class="detail-row">
@@ -114,8 +112,8 @@ Search Section
         </div>
     </div>
 </section>
-{% endif %} -->
-<!-- Record Creation Modal
+{% endif %}
+Record Creation Modal
 <div id="recordModal" class="modal" style="display: none;">
     <div class="modal-content">
         <div class="modal-header">
@@ -174,7 +172,7 @@ Search Section
                     <div class="form-group">
                         <label for="modal_unit" class="form-label">単位</label>
                         <select id="modal_unit" name="unit" class="form-control"> -->
-                            <!-- <option value="ml">ml</option>
+                            <option value="ml">ml</option>
                             <option value="g">g</option>
                             <option value="L">L</option>
                             <option value="kg">kg</option>
@@ -203,9 +201,9 @@ Search Section
             </form>
         </div>
     </div>
-</div> -->
+</div>
 
-<!-- <script>
+<script>
     // 記録作成モーダルを開く
     function openRecordModal(pesticideId, pesticideName, activeIngredient, targetPests, targetCrops) {
         document.getElementById('modal_pesticide_name').value = pesticideName;
