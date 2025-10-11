@@ -5,26 +5,7 @@
 {% block content %}
 <!-- Header Section -->
 
-    <h1>農薬データベース検索</h1>
-    <form method="POST">
-        <input type="text" name="keyword" placeholder="農薬名や用途を入力">
-        <button type="submit">検索</button>
-    </form>
 
-    {% if result %}
-        <h2>検索結果</h2>
-        <table border="1">
-            <tr>
-                <th>登録番号</th><th>農薬名</th><th>有効成分</th><th>用途</th><th>剤型</th><th>登録日</th>
-            </tr>
-            {% for row in result %}
-            <tr>
-                <td>{{ row[0] }}</td><td>{{ row[1] }}</td><td>{{ row[2] }}</td>
-                <td>{{ row[3] }}</td><td>{{ row[4] }}</td><td>{{ row[5] }}</td>
-            </tr>
-            {% endfor %}
-        </table>
-    {% endif %}
 
 <section class="welcome-section">
     <div class="welcome-content">
@@ -42,7 +23,7 @@
         <div class="card-body">
             <form action="{{ url_for('pesticide_search') }}" method="post" class="search-form">
                 <div class="search-input-group">
-                    <input type="text" name="search_query" id="search_query" class="form-control search-input"
+                    <input type="text" name="keyword" id="search_query" class="form-control search-input"
                         placeholder="農薬名、有効成分、対象病害虫、対象作物で検索..." value="{{ search_query or '' }}" required>
                     <button type="submit" class="btn btn-primary search-btn">
                         <span class="btn-icon">🔍</span>
@@ -54,7 +35,7 @@
     </div>
 </section>
 
-Search Results Section
+<!-- Search Results Section -->
 {% if search_results %}
 <section class="results-section">
     <div class="section-header">
@@ -113,7 +94,7 @@ Search Results Section
     </div>
 </section>
 {% endif %}
-Record Creation Modal
+<!-- Record Creation Modal -->
 <div id="recordModal" class="modal" style="display: none;">
     <div class="modal-content">
         <div class="modal-header">

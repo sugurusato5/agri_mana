@@ -285,46 +285,70 @@ def get_wagri_details(registration_number):
         return {"error": f"取得失敗: {response.status_code}"}
 
 
-# 検索機能仮
+# 検索機能
 # @app.route("/pesticide_search", methods=["GET", "POST"])
 # def pesticide_search():
-#     result = None
+#     result = []
+#     keyword = ""
 #     if request.method == "POST":
 #         keyword = request.form["keyword"]
 #         conn = sqlite3.connect("db.sqlite")
 #         cursor = conn.cursor()
 #         cursor.execute(
 #             """
-#             SELECT 登録番号, 農薬の名称, 有効成分, 用途, 剤型名, 登録年月日
-#             FROM noyaku
-#             WHERE 農薬の名称 LIKE ? OR 用途 LIKE ?
-#         """,
-#             ("%" + keyword + "%", "%" + keyword + "%"),
+#             SELECT * FROM noyaku
+#             WHERE 農薬の種類 LIKE '%' || :keyword || '%'
+#             OR 成分名 LIKE '%' || :keyword || '%';
+#             """,
+#             {"keyword": keyword},
 #         )
 #         result = cursor.fetchall()
 #         conn.close()
-#     return render_template("pesticide_search", result=result)
+#     return render_template("pesticide_search.html", result=result, keyword=keyword)
 
 
 @app.route("/pesticide_search", methods=["GET", "POST"])
 def pesticide_search():
-    result = []
-    keyword = ""
+    search_results = []
+    search_query = ""
+
     if request.method == "POST":
-        keyword = request.form["keyword"]
-        conn = sqlite3.connect("noyaku.db")
+        search_query = request.form["keyword"].strip()
+        conn = sqlite3.connect("db.sqlite")
+        conn.row_factory = sqlite3.Row  # 🔹 結果を辞書形式で扱う
         cursor = conn.cursor()
+
         cursor.execute(
             """
-            SELECT 登録番号, 農薬の名称, 有効成分, 用途, 剤型名, 登録年月日
+            SELECT 
+                登録番号 AS registration_number,
+                農薬の種類 AS pesticide_type,
+                農薬の名称 AS name,
+                正式名称 AS official_name,
+                有効成分 AS active_ingredient,
+                総使用回数における有効成分 AS active_use_ratio,
+                濃度 AS concentration,
+                混合数 AS mixture_count,
+                用途 AS purpose,
+                剤型名 AS formulation,
+                登録年月日 AS registration_date
             FROM noyaku
-            WHERE 農薬の名称 LIKE ? OR 用途 LIKE ?
-        """,
-            ("%" + keyword + "%", "%" + keyword + "%"),
+            WHERE 農薬の名称 LIKE '%' || :keyword || '%'
+               OR 有効成分 LIKE '%' || :keyword || '%'
+               OR 用途 LIKE '%' || :keyword || '%'
+               OR 農薬の種類 LIKE '%' || :keyword || '%'
+               OR 正式名称 LIKE '%' || :keyword || '%';
+            """,
+            {"keyword": search_query},
         )
-        result = cursor.fetchall()
+        search_results = cursor.fetchall()
         conn.close()
-    return render_template("pesticide_search.html", result=result, keyword=keyword)
+
+    return render_template(
+        "pesticide_search.html",
+        search_results=search_results,
+        search_query=search_query,
+    )
 
 
 # csvファイルをマイグレ
