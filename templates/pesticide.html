@@ -23,8 +23,8 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label for="pesticide_name" class="form-label">農薬名 *</label>
-                        <input type="text" name="pesticide_name" id="pesticide_name" class="form-control"
-                            placeholder="" required>
+                        <input type="text" name="pesticide_name" id="pesticide_name" class="form-control" placeholder=""
+                            required>
                     </div>
                     <div class="form-group">
                         <label for="active_ingredient" class="form-label">有効成分</label>
@@ -102,9 +102,20 @@
         </div>
     </div>
 </section>
-<a href="{{ url_for('download_noyaku_excel') }}" class="btn btn-primary">
-    📥 農薬データをExcelでダウンロード
-</a>
+<br>
+<section class="export-section">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">📊 データエクスポート</h3>
+        </div>
+        <div class="card-body">
+            <p>農薬散布記録をExcel形式でダウンロードします。</p>
+            <a href="{{ url_for('export_noyaku_excel') }}" class="btn btn-primary btn-lg">
+                <span class="btn-icon">📥</span> ダウンロード
+            </a>
+        </div>
+    </div>
+</section>
 <!-- Records List Section -->
 <br>
 <section class="records-section">
@@ -128,57 +139,58 @@
                     </div>
                 </div>
 
-            <div class="record-content">
-                <div class="record-details">
-                    {% if record.active_ingredient %}
-                    <div class="detail-item">
-                        <span class="detail-label">有効成分:</span>
-                        <span class="detail-value">{{ record.active_ingredient }}</span>
+                <div class="record-content">
+                    <div class="record-details">
+                        {% if record.active_ingredient %}
+                        <div class="detail-item">
+                            <span class="detail-label">有効成分:</span>
+                            <span class="detail-value">{{ record.active_ingredient }}</span>
+                        </div>
+                        {% endif %}
+                        {% if record.target_pest %}
+                        <div class="detail-item">
+                            <span class="detail-label">対象病害虫:</span>
+                            <span class="detail-value">{{ record.target_pest }}</span>
+                        </div>
+                        {% endif %}
+                        {% if record.amount_used %}
+                        <div class="detail-item">
+                            <span class="detail-label">使用量:</span>
+                            <span class="detail-value">{{ record.amount_used }}{{ record.unit }}</span>
+                        </div>
+                        {% endif %}
+                        {% if record.concentration %}
+                        <div class="detail-item">
+                            <span class="detail-label">希釈倍率:</span>
+                            <span class="detail-value">{{ record.concentration }}倍</span>
+                        </div>
+                        {% endif %}
+                        {% if record.weather_condition %}
+                        <div class="detail-item">
+                            <span class="detail-label">天候:</span>
+                            <span class="detail-value">{{ record.weather_condition }}</span>
+                        </div>
+                        {% endif %}
                     </div>
-                    {% endif %}
-                    {% if record.target_pest %}
-                    <div class="detail-item">
-                        <span class="detail-label">対象病害虫:</span>
-                        <span class="detail-value">{{ record.target_pest }}</span>
-                    </div>
-                    {% endif %}
-                    {% if record.amount_used %}
-                    <div class="detail-item">
-                        <span class="detail-label">使用量:</span>
-                        <span class="detail-value">{{ record.amount_used }}{{ record.unit }}</span>
-                    </div>
-                    {% endif %}
-                    {% if record.concentration %}
-                    <div class="detail-item">
-                        <span class="detail-label">希釈倍率:</span>
-                        <span class="detail-value">{{ record.concentration }}倍</span>
-                    </div>
-                    {% endif %}
-                    {% if record.weather_condition %}
-                    <div class="detail-item">
-                        <span class="detail-label">天候:</span>
-                        <span class="detail-value">{{ record.weather_condition }}</span>
+
+                    {% if record.notes %}
+                    <div class="record-notes">
+                        <p>備考：{{ record.notes }}</p>
                     </div>
                     {% endif %}
                 </div>
-                
-                {% if record.notes %}
-                <div class="record-notes">
-                    <p>備考：{{ record.notes }}</p>
+                {% if record.user == current_user %}
+                <div class="record-actions">
+                    <form action="{{ url_for('delete_pesticide', record_id=record.id) }}" method="post"
+                        class="delete-form">
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('この記録を削除しますか？')">
+                            <span class="btn-icon">🗑️</span>
+                            削除
+                        </button>
+                    </form>
                 </div>
                 {% endif %}
             </div>
-                {% if record.user == current_user %}
-                <div class="record-actions">
-                    <form action="{{ url_for('delete_pesticide', record_id=record.id) }}" method="post" class="delete-form">
-                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('この記録を削除しますか？')">
-                                <span class="btn-icon">🗑️</span>
-                                削除
-                            </button>
-                        </form>
-                    </div>
-                    {% endif %}
-                    </div>
         </article>
         {% endfor %}
     </div>

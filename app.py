@@ -7,6 +7,7 @@ import sqlite3
 import requests
 import pandas as pd
 import io
+from datetime import datetime
 
 app = Flask(__name__)
 app.secret_key = "secret"  # 秘密鍵
@@ -236,31 +237,67 @@ def get_wagri_details(registration_number):
 
 
 # 農薬データのエクセルダウンロード
-@app.route("/download_noyaku_excel")
-def download_noyaku_excel():
+# @app.route("/download_noyaku_excel")
+# def download_noyaku_excel():
+#     try:
+#         # SQLite からデータを取得
+#         conn = sqlite3.connect("db.sqlite")
+#         df = pd.read_sql_query("SELECT * FROM pesticide_records", conn)
+#         conn.close()
+
+#         # メモリ上にExcelファイルを作成
+#         output = io.BytesIO()
+#         with pd.ExcelWriter(output, engine="openpyxl") as writer:
+#             df.to_excel(writer, index=False, sheet_name="noyaku_data")
+
+#         output.seek(0)  # ファイル先頭に戻す
+
+#         # ダウンロードレスポンスを返す
+#         return send_file(
+#             output,
+#             as_attachment=True,
+#             download_name="noyaku_data.xlsx",
+#             mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+#         )
+
+#     except Exception as e:
+#         return f"エラーが発生しました: {e}"
+
+
+# @app.route("/")
+# def index():
+#     return render_template("index.html")
+
+
+# 散布記録をエクセルでダウンロード（特定のカラムを指定）
+@app.route("/export_noyaku_excel")
+def export_noyaku_excel():
     try:
-        # SQLite からデータを取得
+        # ✅ エクスポートしたいカラムを指定
+        selected_columns = ["pesticide_name", "application_date", "target_crop"]
+        columns_str = ", ".join(selected_columns)
+
         conn = sqlite3.connect("db.sqlite")
-        df = pd.read_sql_query("SELECT * FROM pesticide_records", conn)
+        df = pd.read_sql_query(f"SELECT {columns_str} FROM pesticide_records;", conn)
         conn.close()
 
-        # メモリ上にExcelファイルを作成
+        # ✅ Excel作成（メモリ上）
         output = io.BytesIO()
         with pd.ExcelWriter(output, engine="openpyxl") as writer:
             df.to_excel(writer, index=False, sheet_name="noyaku_data")
+        output.seek(0)
 
-        output.seek(0)  # ファイル先頭に戻す
+        filename = f"noyaku_export_{datetime.now().strftime('%Y%m%d_%H%M%S')}.xlsx"
 
-        # ダウンロードレスポンスを返す
         return send_file(
             output,
             as_attachment=True,
-            download_name="noyaku_data.xlsx",
+            download_name=filename,
             mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         )
 
     except Exception as e:
-        return f"エラーが発生しました: {e}"
+        return f"エクスポートエラー: {e}", 500
 
 
 @app.route("/pesticide_search", methods=["GET", "POST"])
