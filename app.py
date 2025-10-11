@@ -55,7 +55,7 @@ def register():
                 latitude=request.form.get("latitude"),
                 longitude=request.form.get("longitude"),
             )
-            return render_template("index.html")
+            return redirect(url_for("index"))
         except IntegrityError as e:
             flash(f"{e}")
     return render_template("register.html")
