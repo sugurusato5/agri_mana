@@ -55,9 +55,16 @@ def register():
                 latitude=request.form.get("latitude"),
                 longitude=request.form.get("longitude"),
             )
-            flash("ユーザー登録が完了しました！")
-            return render_template("register.html")
-            # return render_template("index.html")
+
+            user = User.select().where(User.email == request.form["email"]).first()
+            if user is not None and check_password_hash(user.password, request.form["password"]):
+            
+                flash("ユーザー登録が完了しました！")
+                login_user(user)
+                flash(f"ようこそ！ {user.name} さん")
+            return redirect(url_for("index"))
+            # return render_template("register.html")
+            # return render_template(url_for("index"))
         except IntegrityError as e:
             flash(f"{e}")
     return render_template("register.html")
