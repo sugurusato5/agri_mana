@@ -56,7 +56,7 @@ def register():
                 longitude=request.form.get("longitude"),
             )
             flash("ユーザー登録が完了しました！")
-            return redirect(url_for("index"))
+            return render_template("register.html")
             # return render_template("index.html")
         except IntegrityError as e:
             flash(f"{e}")
@@ -76,7 +76,7 @@ def login():
         user = User.select().where(User.email == request.form["email"]).first()
         if user is not None and check_password_hash(user.password, request.form["password"]):
             login_user(user)
-            # flash(f"ようこそ！ {user.name} さん")
+            flash(f"ようこそ！ {user.name} さん")
             return redirect(url_for("index"))
         # NGならフラッシュメッセージを設定
         flash("認証に失敗しました")
